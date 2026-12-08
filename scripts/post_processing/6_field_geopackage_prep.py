@@ -118,7 +118,7 @@ def main(ini_path=None):
     
     # timeseries attributes
     timeseries_vars = [
-        'per_IRRIGATED','per_WETLAND','CROP','ETD','ETOF_IRR_STATUS_MODE', 'IRR_STATUS',
+        'per_IRRIGATED','per_WETLAND','CROP','ETD','ETOF_IRR_STATUS', 'IRR_STATUS',
         'AW','EFF_VOLUME','EFF_VOLUMEadj','ET_Fraction','ET_Reference',
         'ET_VOLUME','ETa','ETDa','ETDa_VOLUME','ETO_VOLUME','IRR_CU_VOLUME',
         'IRR_CU_VOLUMEadj','NIWR','NIWR_VOLUME','P_rz','PPT',
@@ -186,6 +186,8 @@ def main(ini_path=None):
             # list of timeseries columns for the current variable in loop
             if timeseries_var == 'IRR_STATUS':
                 filtered_cols = [col for col in select_year_df.columns if (timeseries_var in col and 'ETOF' not in col)]
+            elif timeseries_var == 'ETOF_IRR_STATUS':
+                filtered_cols = [col for col in select_year_df.columns if (timeseries_var in col and 'ETOF' in col)]
             elif timeseries_var == 'ETD':
                 filtered_cols = [col for col in select_year_df.columns if (timeseries_var in col and 'ETDa' not in col)]
             elif (timeseries_var == 'ETDa' or timeseries_var == 'NIWR' or timeseries_var == 'PPT'):

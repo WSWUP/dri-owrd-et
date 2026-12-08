@@ -139,7 +139,10 @@ def main(ini_path=None):
     
         try:
             # read in the stats tables for small pond evaporation
-            df_evap_monthly = pd.read_csv(os.path.join(table_path_ee, f'or_gridmet_{huc_level.lower()}_summaries_monthly_eto_small_pond_evap_inches.csv'), dtype={f'{huc_level}_code': str}, index_col=f'{huc_level}_code')
+            evap_file = os.path.join(table_path_ee, f'or_gridmet_{huc_level.lower()}_summaries_monthly_eto_small_pond_evap_inches.csv')
+            if not os.path.isfile(evap_file):
+                evap_file = evap_file.replace('.csv', '.zip')  # zip must contain only the CSV
+            df_evap_monthly = pd.read_csv(evap_file, dtype={f'{huc_level}_code': str}, index_col=f'{huc_level}_code')
             df_evap_climo = pd.read_csv(os.path.join(table_path_ee, f'or_gridmet_{huc_level.lower()}_summaries_monthly_climo_eto_small_pond_evap_inches.csv'),  dtype={f'{huc_level}_code': str}, index_col=f'{huc_level}_code') 
         except Exception as e:
             print("HUC-level small pond evaporation summaries were not found, please check that they exist in the 'ee_exports' sub folder")

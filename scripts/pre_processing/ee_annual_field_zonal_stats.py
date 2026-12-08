@@ -518,7 +518,7 @@ def main(ini_path=None):
             stats_out_form  = ee.FeatureCollection(stats_out.map(orgFeatColl))
     
             # list of properties to export
-            selector_list = [unique_id,f'ETOF_IRR_STATUS_{str(year)[2:]}_MODE',
+            selector_list = [unique_id, f'ETOF_IRR_STATUS_{str(year)[2:]}_MODE',
                              f'1_NOT_IRRIGATED_{str(year)[2:]}_COUNT', f'2_IRRIGATED_{str(year)[2:]}_COUNT',
                              f'3_SHORTED_{str(year)[2:]}_COUNT', f'4_OTHER_{str(year)[2:]}_COUNT']
         
@@ -532,7 +532,7 @@ def main(ini_path=None):
             )
             
             if year < 2007:
-                print('CDL data not available for the study area prior to 2008, please change the selected start year')
+                print('CDL data not available for the study area prior to 2007, please change the selected start year')
                 continue
                 
             elif year == 2007:

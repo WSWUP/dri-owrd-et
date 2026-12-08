@@ -128,20 +128,6 @@ def main(ini_path=None):
     year_list = list(range(start_yr, end_yr+1))
 
     # general functions
-    def calcArea(ftr):
-        """calculates the field geometry area in units of acres (sq. m to acres) and sets the value as a property on the field/feature
-    
-        Args:
-            ftr: earth engine feature
-    
-        Returns:
-            ftr: earth engine feature with updated properties
-        """
-        
-        return ftr.set({
-            'ACRES_FTR_GEOM_EE': ftr.geometry().area(1).divide(4047),
-        })
-
     def addDates(img):
         """sets the image date (start of the month) as a property on each field/feature
     
@@ -187,20 +173,16 @@ def main(ini_path=None):
     
     # field boundary assetID on GEE
     if single_field_flag:
-        field_bound_pre = (
+        field_bound = (
             ee.FeatureCollection(fb_asset_id)
                 .select([unique_id])
                 .limit(1)
         )
     else:
-        field_bound_pre = (
+        field_bound = (
             ee.FeatureCollection(fb_asset_id)
                 .select([unique_id])
         )
-        
-    # map the area function over the field boundary feature collection
-    field_bound = field_bound_pre.map(calcArea)
-    
 
     # Nov 1984 - Sept 1999 ET collection
     monthly_coll_1 = (
@@ -297,7 +279,6 @@ def main(ini_path=None):
         """
         
         return ftr.set({
-            'ACRES_FTR_GEOM': ftr.get('ACRES_FTR_GEOM_EE'),
             f'{dataset_dict[variable][0]}_11': ftr.get(f'{variable}_11'),
             f'{dataset_dict[variable][0]}_12': ftr.get(f'{variable}_12'),
             f'{dataset_dict[variable][0]}_01': ftr.get(f'{variable}_01'),
@@ -317,7 +298,7 @@ def main(ini_path=None):
     stats_out_form  = ee.FeatureCollection(stats_out.map(orgFeatColl))
     
     # list of properties to export
-    selector_list = ['OPENET_ID',
+    selector_list = [unique_id,
                       f'{dataset_dict[variable][0]}_11', f'{dataset_dict[variable][0]}_12', f'{dataset_dict[variable][0]}_01',
                       f'{dataset_dict[variable][0]}_02', f'{dataset_dict[variable][0]}_03', f'{dataset_dict[variable][0]}_04',
                       f'{dataset_dict[variable][0]}_05', f'{dataset_dict[variable][0]}_06', f'{dataset_dict[variable][0]}_07',

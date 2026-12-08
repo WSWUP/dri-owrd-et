@@ -135,7 +135,7 @@ def main(ini_path=None):
         """
         
         return ftr.set({
-            'ACRES_FTR_GEOM_EE': ftr.geometry().area(1).divide(4047),
+            'ACRES_FTR_GEOM_EE': ftr.geometry().area(1).divide(4046.86),
         })
 
     def addDates(img):

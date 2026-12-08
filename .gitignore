@@ -16,3 +16,59 @@ __pycache__/
 et_demands_v2_0_0.zip
 et-demands-2.0.0
 owrd_etdemands
+
+# =============================================================================
+# Large data (GitHub rejects files > 100 MB and warns on files > 50 MB)
+#
+# The repository only carries the small TEST outputs produced with
+# test_flag = True (one field, water years 1985-1991). Full 1985-2025 outputs
+# (~70 GB) are archived on Dryad and should be kept OUTSIDE this folder.
+#
+# NOTE: .gitignore does not apply to files git already tracks. The test files
+# below share names with the full-run files (e.g., ..._1985_final.csv.gz), so
+# never copy full-run outputs into these folders; git would see the tracked
+# test file as "modified" and try to commit the large version.
+# =============================================================================
+
+# --- Earth Engine exports: keep only the test years (1985-1991) -------------
+# (safety net if full exports are copied back in; test files are single-field)
+/tables/ee_exports/or_field_summaries_water_year_shift_1mo_199[2-9]_*
+/tables/ee_exports/or_field_summaries_water_year_shift_1mo_20[0-9][0-9]_*
+/tables/ee_exports/or_field_summaries_199[2-9]_*
+/tables/ee_exports/or_field_summaries_20[0-9][0-9]_*
+# pre-2007 crop type is backfilled from 2007 (and 2008), so the test run needs both
+!/tables/ee_exports/or_field_summaries_2007_crop_type.csv
+!/tables/ee_exports/or_field_summaries_2008_crop_type.csv
+# Full (statewide) exports are archived on Dryad (ee_exports_*.zip). The repo keeps
+# single-field test files made with make_test_ee_exports.py, including one-row
+# HUC-8/HUC-12 evaporation tables, so no zipped copies are needed here.
+/tables/ee_exports/*.zip
+
+# --- Post-processing yearly tables: keep only the test years (1985-1991) ----
+/tables/post_processing/*/or_*_water_year_shift_1mo_199[2-9]_*
+/tables/post_processing/*/or_*_water_year_shift_1mo_20[0-9][0-9]_*
+
+# --- ET Demands output: keep only the test-field CSVs ------------------------
+/tables/post_processing/2_for_et_demands_join/et_demands/*.zip
+/tables/post_processing/2_for_et_demands_join/et_demands/*.parquet
+
+# --- Full-run GeoPackages and archives ---------------------------------------
+/tables/post_processing/7_field_geopackage/or_field_geopackage_1985_2025.gpkg
+/tables/post_processing/8_huc_geopackage/or_huc_geopackage_1985_2025.gpkg
+/tables/post_processing/7_field_geopackage/*.zip
+/tables/post_processing/8_huc_geopackage/*.zip
+
+# --- Earth Engine app reformatting outputs: not stored in the repo -----------
+/tables/post_processing/10_reformat_for_EE_app/*
+
+# --- Temporary "example" holding folders --------------------------------------
+/tables/**/example/
+
+# --- Field boundary shapefile (150 MB .shp); the tracked .7z holds it --------
+/shapefiles/Oregon_Hyd_Area_Ag_Boundaries_*.*
+!/shapefiles/Oregon_Hyd_Area_Ag_Boundaries_20241016.7z
+
+# --- GeoPackage / SQLite scratch files ---------------------------------------
+*.gpkg-journal
+*.gpkg-wal
+*.gpkg-shm

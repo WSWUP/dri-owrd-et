@@ -66,7 +66,7 @@ def main(ini_path=None):
     # flag to export data for an individual field (True) or the entire field boundary dataset (False)
     single_field_flag = ini['INPUTS']['test_flag']
 
-    def concat_field_summaries(year_list, paths, unique_id, bad_list, df_huc, df_cue, df_owrd, gdf_typ, df_c_pre, df_awc):
+    def concat_field_summaries(year_list, paths, unique_id, bad_list, df_huc, df_cue, df_owrd, gdf_typ, df_grid, df_awc):
         """
         Concatenate all field summary tables for each water year.
     
@@ -80,7 +80,7 @@ def main(ini_path=None):
             Unique ID column for joining
         bad_list : list
             List of bad geometries to filter
-        df_huc, df_cue, df_owrd, gdf_typ, df_c_pre, df_awc : DataFrames
+        df_huc, df_cue, df_owrd, gdf_typ, df_grid, df_awc : DataFrames
             Static attribute data
     
         Returns
@@ -96,8 +96,8 @@ def main(ini_path=None):
             dfs_to_concat = []
     
             # Static attributes
-            dfs_to_concat.extend([df_huc, df_cue, df_owrd, gdf_typ, df_c_pre[[f'CROP_{year}', 'GRIDMET_ID']], df_awc])
-    
+            dfs_to_concat.extend([df_huc, df_cue, df_owrd, gdf_typ, df_grid, df_awc])
+            
             # Dynamic tables (ET, ET Fraction, ET Reference, PPT)
             dynamic_files = {
                 'df_et': f'or_field_summaries_water_year_shift_1mo_{year}_et.csv',
@@ -112,7 +112,60 @@ def main(ini_path=None):
                 except FileNotFoundError:
                     print(f"Warning: {fname} not found.")
                     continue
+
+            # Annual crop type table (starts in 2007 for most fields excluding NV, backfilling using 2007 and then 2008 for NV fields)
+            # three fields have no CDL value because they are within Alsea River and Tillamook Bay - Assuming code 195, herbaceous wetlands
+            cdl_missing_fields = ['ORx_186018', 'ORx_186019', 'ORx_204409']
+            if year <= 2006:
+                try:
+                    df_crop07 = pd.read_csv(os.path.join(paths['table_path'], 'or_field_summaries_2007_crop_type.csv'), index_col=unique_id)
+                    df_crop07.loc[df_crop07.index.isin(cdl_missing_fields), 'CROP_2007'] = 195
                     
+                    df_crop08 = pd.read_csv(os.path.join(paths['table_path'], 'or_field_summaries_2008_crop_type.csv'), index_col=unique_id)
+                    df_crop08.loc[df_crop08.index.isin(cdl_missing_fields), 'CROP_2008'] = 195
+                    
+                    df_crop = pd.concat([df_crop07, df_crop08], axis=1)
+                    
+                    # fillna NV fields CDl for 2007 with 2008
+                    df_crop['CROP_2007'] = df_crop['CROP_2007'].fillna(df_crop['CROP_2008'])
+
+                    # backfill all fields for the year being processed
+                    df_crop[f'CROP_{year}'] = df_crop['CROP_2007']
+
+                    # only keep the year being processed
+                    df_crop = df_crop[[f'CROP_{year}']]
+
+                except Exception as e:
+                    print(e)
+                    
+            elif year == 2007:
+                try:
+                    df_crop07 = pd.read_csv(os.path.join(paths['table_path'], f'or_field_summaries_{year}_crop_type.csv'), index_col=unique_id)
+                    df_crop07.loc[df_crop07.index.isin(cdl_missing_fields), f'CROP_{year}'] = 195
+                    
+                    df_crop08 = pd.read_csv(os.path.join(paths['table_path'], 'or_field_summaries_2008_crop_type.csv'), index_col=unique_id)
+                    df_crop08.loc[df_crop08.index.isin(cdl_missing_fields), 'CROP_2008'] = 195
+                    
+                    df_crop = pd.concat([df_crop07, df_crop08], axis=1)
+                
+                    # fill NV fields with 2008
+                    df_crop[f'CROP_{year}'] = df_crop[f'CROP_{year}'].fillna(df_crop['CROP_2008'])
+
+                    # only keep the year being processed
+                    df_crop = df_crop[[f'CROP_{year}']]
+                
+                except Exception as e:
+                    print(e)
+            
+            else:
+                try:
+                    df_crop = pd.read_csv(os.path.join(paths['table_path'], f'or_field_summaries_{year}_crop_type.csv'), index_col=unique_id)
+                    df_crop.loc[df_crop.index.isin(cdl_missing_fields), f'CROP_{year}'] = 195
+                except Exception as e:
+                    print(e)
+
+            dfs_to_concat.append(df_crop)
+                
             # Irrigation / wetland
             df_irr = pd.read_csv(os.path.join(paths['table_path'], f'or_field_summaries_{year}_irrmapper_irrigated.csv'), index_col=unique_id)
             df_irr[f'%_IRRIGATED_{yr_abbr}'] = (df_irr['ACRES_IRRIGATED'] / df_irr['ACRES_ALL']) * 100
@@ -151,7 +204,7 @@ def main(ini_path=None):
             df_combined = df_combined.loc[:, ~df_combined.columns.duplicated()].copy()
             
             # Reset index and save
-            df_combined.reset_index().to_csv(
+            df_combined.reset_index().sort_values(unique_id).to_csv(
                 os.path.join(paths['out_path'], f'or_field_summaries_water_year_shift_1mo_{year}_pre_et_demands.csv.gz'),
                 index=False, compression='gzip'
             )
@@ -177,7 +230,7 @@ def main(ini_path=None):
     df_awc = pd.read_csv(os.path.join(table_path, 'or_field_summaries_awc_attributes.csv'), index_col=unique_id)
     df_cue = pd.read_csv(os.path.join(supp_path, 'cuenca_regions.csv'), index_col=unique_id).fillna(0)
     df_owrd = pd.read_csv(os.path.join(supp_path, 'owrd_admin_bound.csv'), index_col=unique_id)
-    df_c_pre = pd.read_csv(os.path.join(supp_path, 'crop_type_codes_and_gridmet_cells.csv'), index_col=unique_id)
+    df_grid = pd.read_csv(os.path.join(supp_path, 'gridmet_cells.csv'), index_col=unique_id)
     
     # Irrigation types from shapefile
     gdf_typ = gpd.read_file(os.path.join(shp_path, shapefile_name), columns=[unique_id, "ITYPE", "srctype", "IRR_EFF"]).set_index(unique_id)
@@ -198,7 +251,7 @@ def main(ini_path=None):
         
         print(f'processing a single field: {oid}')
         df_huc = df_huc.loc[df_huc.index == oid]
-        df_c_pre = df_c_pre.loc[df_c_pre.index == oid]
+        df_grid = df_grid.loc[df_grid.index == oid]
         gdf_typ = gdf_typ.loc[gdf_typ.index == oid]
         df_cue = df_cue.loc[df_cue.index == oid]
         df_owrd = df_owrd.loc[df_owrd.index == oid]
@@ -216,7 +269,7 @@ def main(ini_path=None):
         df_cue=df_cue,
         df_owrd=df_owrd,
         gdf_typ=gdf_typ,
-        df_c_pre=df_c_pre,
+        df_grid=df_grid,
         df_awc=df_awc,
     )
     

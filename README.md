@@ -14,7 +14,7 @@ of Hydrologic Sciences, Desert Research Institute report 41306, 94 p., 10 append
 
 ## **Overview**
 The repository was created for the **Oregon Statewide ET Project** with the following two primary objectives in mind:<br>
-- Provide a chained-modeling workflow that integrates the OpenET and ET Demands models to reproduce Oregon-specific historical evapotranspiration (ET) and consumptive use of irrigation (CUirr) geopackages that contain field- or HUC-level timeseries data for the 1985-2022 time period.<br><br>
+- Provide a chained-modeling workflow that integrates the OpenET and ET Demands models to reproduce Oregon-specific historical evapotranspiration (ET) and consumptive use of irrigation (CUirr) geopackages that contain field- or HUC-level timeseries data for the 1985-2025 time period.<br><br>
 - Leverage the same workflow (excluding pre-processing) to incorporate additional years of data (i.e., 2023 and beyond) into the geopackages.
 
 --------
@@ -35,8 +35,8 @@ The repository includes a collection of Python Scripts (located in the "scripts"
 2. **ee_zonal_stats subfolder** - ET spatial reductions using the Google Earth Engine ([GEE](https://earthengine.google.com/)) Python Application Programming Interface ([API](https://developers.google.com/earth-engine/tutorials/community/intro-to-python-api))
     > **ee_monthly_field_climo_zonal_stats.py** - Exports monthly EToF climatologies for the field boundary dataset using Earth Engine & zonal statistics (fixed climatology windows: 1984-1991, 1992-1997, 1998-2003, 2004-2010, 2011-2015, and 2016-2021)<br><br>
     > **ee_monthly_field_zonal_stats.py** - Exports monthly ET, PPT, Prz, ETo, or EToF climatologies for the field boundary dataset using Earth Engine & zonal statistics (1 year at a time)<br><br>
-    > **ee_monthly_huc_evap_climo_zonal_stats.py** - Exports monthly evaporation climatologies for HUC8/HUC12 watersheds (specify start/end years to build the climatology; 1985-2024 for example)<br><br>
-    > **ee_monthly_huc_evap_zonal_stats.py** - Exports monthly evaporation for HUC8/HUC12 watersheds (specify start/end years; 1985-2024)<br><br>
+    > **ee_monthly_huc_evap_climo_zonal_stats.py** - Exports monthly evaporation climatologies for HUC8/HUC12 watersheds (specify start/end years to build the climatology; 1985-2025 for example)<br><br>
+    > **ee_monthly_huc_evap_zonal_stats.py** - Exports monthly evaporation for HUC8/HUC12 watersheds (specify start/end years; 1985-2025)<br><br>
 3. **post_processing subfolder** - Post-processing of data, spatial joins of model outputs, spatial aggregations, and geopackage development
     > **1_file_concatentation.py** - Concatenates/joins all individual data variable files/exports from earth engine into one composite file (~250k fields) for each year<br><br>
     > **2_et_demands_join.py** - Joins potential crop ET (ETc) and effective precipitation (Prz) estimates from ET Demands to the field summaries<br><br>
@@ -67,12 +67,12 @@ unique_field_id = OPENET_ID
 huc_level = HUC12
 
 # start and end years to extract data for (only used for field boundary exports, not HUC watershed evaporation exports)
-# 1985-2024 available (as of March 2026); recommend running one year at first to limit compute costs
+# 1985-2025 available (as of March 2026); recommend running one year at first to limit compute costs
 start_year = 1985
 end_year = 1985
 
 # start and end years to extract EToF climatology data (used for gap-filling missing months of EToF for field boundaries)
-# EToF CLIMATOLOGY WINDOW OPTIONS: 1984-1991, 1992-1997, 1998-2003, 2004-2009, 2010-2015, 2016-2021 (NOTE: 2016-2021 climo is used for 2022, 2023, and 2024 gap-filling; do not need to extend the climo end year beyond 2021)
+# EToF CLIMATOLOGY WINDOW OPTIONS: 1984-1991, 1992-1997, 1998-2003, 2004-2009, 2010-2015, 2016-2021 (NOTE: 2016-2021 climo is used for 2022, 2023, 2024, and 2025 gap-filling; do not need to extend the climo end year beyond 2021)
 start_year_climo = 1984
 end_year_climo = 1991
 
@@ -135,7 +135,7 @@ Workflow Diagram steps from page 27 of the report:
 source, and irrigation system type.
 3. Attribute fields with their annual irrigation status classifications.
 4. Compute monthly ETa, EToF, ETo, and total gridMET precipitation rates for all
-fields (1985 through 2022) using a pixel area-weighted spatial mean reducer in
+fields (1985 through 2025) using a pixel area-weighted spatial mean reducer in
 GEE.
 5. Pair field summaries with the respective monthly ETc, Prz, and NIWR estimates
 from ET Demands using respective grid cell and crop type information.
@@ -145,8 +145,8 @@ estimates.
 7. Fill remaining months (i.e., consecutive months) of missing ETa estimates using the
 respective monthly EToF climatologies (representing fixed windows or blocks of
 average EToF for 1985 through 1991, 1992 through 1997, 1998 through 2003, 2004
-through 2009, 2010 through 2015, and 2016 through 2022) and multiply the gapfilled EToF by the monthly ETo to estimate monthly ETa for the remaining missing
-months.
+through 2009, 2010 through 2015, and 2016 through 2021) and multiply the gapfilled EToF by the monthly ETo to estimate monthly ETa for the remaining missing
+months. 2022, 2023, 2024, 2025, etc. use the 2016 through 2021 climatology.
 8. Multiply spatial average monthly ETa, ETo, ETc, total precipitation, Prz, and NIWR
 rates by the field acreage to derive monthly volumes for ETa, ETo, ETc, total
 precipitation, Prz, and NIWR, respectively.
@@ -262,9 +262,9 @@ CSV files with ET spatial summaries for each field or HUC, uniquely identified b
 
             - bias-corrected reference ET ("**[YEAR][MONTH]_EToB**") - HUC8 or HUC12 average gridMET grass reference ET (ETo), bias-corrected with weather station data.<br><br>
 
-            - non bias-corrected ETo-based evaporation ("**[YEAR][MONTH]_EvpB**") - HUC8 or HUC12 average evaporation calculated as 1.05 times the non bias-corrected ETo.<br><br>
+            - non bias-corrected ETo-based evaporation ("**[YEAR][MONTH]_EvpN**") - HUC8 or HUC12 average evaporation calculated as 1.05 times the non bias-corrected ETo.<br><br>
      
-            - bias-corrected ETo-based evaporation ("**[YEAR][MONTH]_EvpN**") - HUC8 or HUC12 average evaporation calculated as 1.05 times the bias-corrected ETo.<br><br>
+            - bias-corrected ETo-based evaporation ("**[YEAR][MONTH]_EvpB**") - HUC8 or HUC12 average evaporation calculated as 1.05 times the bias-corrected ETo.<br><br>
          
         - filename example "or_gridmet_huc8_summaries_monthly_climo_eto_small_pond_evap_inches.csv"
      
@@ -272,9 +272,9 @@ CSV files with ET spatial summaries for each field or HUC, uniquely identified b
 
             - bias-corrected reference ET climatology ("**[MONTH]_EToB**") - HUC8 or HUC12 average gridMET grass reference ET (ETo) climatology, bias-corrected with weather station data.<br><br>
 
-            - non bias-corrected ETo-based evaporation climatology ("**[MONTH]_EvpB**") - HUC8 or HUC12 average evaporation climatology, calculated as 1.05 times the non bias-corrected ETo.<br><br>
+            - non bias-corrected ETo-based evaporation climatology ("**[MONTH]_EvpN**") - HUC8 or HUC12 average evaporation climatology, calculated as 1.05 times the non bias-corrected ETo.<br><br>
      
-            - bias-corrected ETo-based evaporation climatology ("**[MONTH]_EvpN**") - HUC8 or HUC12 average evaporation climatology, calculated as 1.05 times the bias-corrected ETo.
+            - bias-corrected ETo-based evaporation climatology ("**[MONTH]_EvpB**") - HUC8 or HUC12 average evaporation climatology, calculated as 1.05 times the bias-corrected ETo.
 
 ### 3. Post-processing
 Post-processes all individual static, annual, and monthly table/summary exports from steps 1 & 2 above into single tables per year, joins monthly ET Demands output to field summaries, gap-fills missing ET data using climatologies and linear interpolation, calculates volumes and performs soil moisture carry forward and applied water calculations, aggregates field-level data into HUC-level summaries with irrigation status filtering and partitioning of totals for different irrigation source water types (i.e., groundwater and surface water), and builds geopackages summarizing the full timeseries.
@@ -298,17 +298,17 @@ CSV files with ET spatial summaries for each field or HUC, uniquely identified b
                 > 1998-2003<br>
                 > 2004-2009<br>
                 > 2010-2015<br>
-                > 2016-2022 (note: if processing 2023, 2024, and 2025 extend the end year from 2022)
+                > 2016-2021 (note: if processing 2022, 2023, 2024, and 2025 extend the end year from 2021)
     4. Soil moisture carry forward and applied water calculations
         - output filename example "or_openet_etdemands_monthly_water_year_shift_1mo_1985_final.csv"
             - Final field-level stats tables/CSVs will be produced during this step
-            - **NOTE**: This step requires all individual gap-filled annual tables (1985-2022; 2023 & 2024 if updating the database within more recent data) from step 3 above to be prepared so that carry forward calculations are consistent throughout the study period
+            - **NOTE**: This step requires all individual gap-filled annual tables (1985-2021; 2022, 2023, 2024, and 2025 if updating the database within more recent data) from step 3 above to be prepared so that carry forward calculations are consistent throughout the study period
     5. HUC8/HUC12 aggregations of irrigation/water use summaries
         - output filename example "or_huc8_openet_etdemands_water_year_shift_1mo_srctype_all.csv"
     6. Field-level geopackage preparation
-        - output filename "or_field_geopackage.gpkg"
+        - output filename "or_field_geopackage_1985_2025.gpkg"
     7. HUC-level geopackage preparation
-        - output filename "or_huc_geopackage.gpkg"
+        - output filename "or_huc_geopackage_1985_2025.gpkg"
             - includes irrigation/water use and small pond evaporation summaries
     8. Visualization tools<br>
         a. HUC8 CUirr/acreage histograms for 2017 & 2021<br><br>

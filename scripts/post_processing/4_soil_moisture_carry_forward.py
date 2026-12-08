@@ -165,24 +165,9 @@ def main(ini_path=None):
             filename = f'or_openet_etdemands_monthly_water_year_shift_1mo_{wy}_gap_filled.csv.gz'
             
             in_file  = os.path.join(in_path,  filename)
-    
-            df = pd.read_csv(in_file, index_col=unique_id)
-
-            # temporary addition for sensitivity testing
-            df_awc = pd.read_csv(os.path.join(table_path_ee, 'or_field_summaries_awc_attributes.csv'), index_col=unique_id)
-            # List of bad geometries to remove
-            df_bad = pd.read_csv(os.path.join(supp_path, "bad_geometry_list.csv"), index_col=unique_id)
-            bad_list = list(df_bad.index)
-            df_awc = df_awc.loc[~df_awc.index.isin(bad_list)]
-            
-            df = pd.concat([df, df_awc], axis=1)
-            # Create field-specific cap for surplus soil moisture carried forward when ET < PRZ (assuming 1.5m ~ 5ft rooting depth) - Plant Available Water (PAW)
-            rooting_depth_m = 2
-            df['rooting_depth_ft'] = rooting_depth_m * 3.281
-            df['PAW_ft'] = df['AWC'] * df['rooting_depth_ft']
-            df['PAW_acft'] = df['PAW_ft'] * df[f'ACRES_FTR_GEOM_{str(wy)[2:]}']
-
             out_file = os.path.join(out_path, filename.replace('gap_filled', "final"))
+            
+            df = pd.read_csv(in_file, index_col=unique_id)
             
             if i == 0:
                 ws_carry = pd.Series(0, index=df.index)
@@ -210,6 +195,8 @@ def main(ini_path=None):
             df.fillna(0, inplace=True)
     
             df.reset_index(inplace=True)
+
+            df = df.sort_values(by=unique_id)
 
             # if not os.path.isfile(out_file):
             # df.to_csv(out_file, index=False)

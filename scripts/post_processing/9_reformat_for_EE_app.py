@@ -218,7 +218,7 @@ def main(ini_path=None):
         for yr in year_list:
             logging.info(f'\nProcessing {yr} data')
             
-            file = f'or_openet_etdemands_monthly_water_year_shift_1mo_{yr}_final.csv'
+            file = f'or_openet_etdemands_monthly_water_year_shift_1mo_{yr}_final.csv.gz'
             path = os.path.join(in_path, file)
         
             # empty monthly and annual dataframes
@@ -281,19 +281,19 @@ def main(ini_path=None):
                 .select(pl.all().sort_by(unique_id))
                 .drop('variable')
             )
-            # irrigation status dataframe duplicated 12 times to match monthly time series lengths
+            # irrigation efficiency dataframe duplicated 12 times to match monthly time series lengths
             df_ire_mo = (df.unpivot(index=unique_id, on=cs.contains('IRR_EFF'), value_name='IRR EFFICIENCY')
                 .select(pl.all().repeat_by(12).flatten())
                 .select(pl.all().sort_by(unique_id))
                 .drop('variable')
             )
-            # irrigation status dataframe duplicated 12 times to match monthly time series lengths
+            # irrigation equipment system type dataframe duplicated 12 times to match monthly time series lengths
             df_irt_mo = (df.unpivot(index=unique_id, on=cs.contains('ITYPE'), value_name='ITYPE')
                 .select(pl.all().repeat_by(12).flatten())
                 .select(pl.all().sort_by(unique_id))
                 .drop('variable')
             )
-            # irrigation status dataframe duplicated 12 times to match monthly time series lengths
+            # irrigation source type dataframe duplicated 12 times to match monthly time series lengths
             df_src_mo = (df.unpivot(index=unique_id, on=cs.contains('srctype'), value_name='srctype')
                 .select(pl.all().repeat_by(12).flatten())
                 .select(pl.all().sort_by(unique_id))

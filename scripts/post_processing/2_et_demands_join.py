@@ -87,7 +87,7 @@ def main(ini_path=None):
     
     # vectorized crosswalk
     cross_df = pd.read_csv(
-        os.path.join(in_path, "OR_unique_cdl_etdemands_crosswalk_model_setup_1979_2024.csv")
+        os.path.join(in_path, "OR_unique_cdl_etdemands_crosswalk_model_setup_1979_2025.csv")
     )
     
     cross_df["etd_no"] = (

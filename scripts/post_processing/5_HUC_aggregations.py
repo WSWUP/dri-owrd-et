@@ -122,6 +122,9 @@ def main(ini_path=None):
         
             # locate mix source type fields and threshold the ET, EFF, CU and AW to be half to split surface/groundwater
             if (src_type == 'groundwater' or src_type == 'surface_water'):
+                # newly added acreage splitting 50/50 to be consistent with rate calcs, ac-ft/ac (12/2/26)
+                df_1.loc[df_1['srctype'] == 3, f'ACRES_{str(yr)[2:]}'] = df_1[f'ACRES_{str(yr)[2:]}'] * 0.5
+                
                 df_1.loc[df_1['srctype'] == 3, f'ET_v_{str(yr)[2:]}'] = df_1[f'ET_v_{str(yr)[2:]}'] * 0.5
                 df_1.loc[df_1['srctype'] == 3, f'ETc_v_{str(yr)[2:]}'] = df_1[f'ETc_v_{str(yr)[2:]}'] * 0.5
                 df_1.loc[df_1['srctype'] == 3, f'ETo_v_{str(yr)[2:]}'] = df_1[f'ETo_v_{str(yr)[2:]}'] * 0.5
@@ -189,7 +192,7 @@ def main(ini_path=None):
 
             df_out = df_out.fillna(0)
             
-            df_out.to_csv(os.path.join(out_path, fr'or_{huc_code.lower()}_openet_etdemands_water_year_shift_1mo_srctype_{src_type}.csv.gz'), index=False)
+            df_out.to_csv(os.path.join(out_path, fr'or_{huc_code.lower()}_openet_etdemands_water_year_shift_1mo_srctype_{src_type}.csv'), index=False)
             logging.info(f'\nexported {huc_code.lower()} {src_type} source table')
 
 
