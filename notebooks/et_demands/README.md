@@ -33,8 +33,10 @@ jupyter lab
 | **1** | `1_download_etdemands_v2_0_0.ipynb` | `etdemands_owrd` | Downloads and extracts the ET Demands v2.0.0 model source code from GitHub. | One-time setup |
 | **2** | `2_download_owrd_etdemands_support_files.ipynb` | `etdemands_owrd` | Downloads OWRD ET Demands model configuration/static files and historical gridMET climate data from DRI's SFTP server. | One-time setup (or when refreshed archives are released) |
 | **3** | `3_run_etdemands_historical.ipynb` | `etdemands_owrd` | Validates your `.ini` paths and runs the historical OWRD ET Demands baseline model (`1979–2025`). | Optional — reproduce historical outputs |
-| **4** | `4_update_etdemands_static_files_with_latest_cdl.ipynb` | `etdemands_owrd` | Updates ET Demands static files (`ETCellsCrops` and `ETCellsProperties`) with newly added CDL crop years. | Model updates (new years) |
-| **5** | `5_run_etdemands_update.ipynb` | `etdemands_owrd` | Validates your updated `.ini` paths and runs the updated OWRD ET Demands model. | Model updates (new years) |
+| **4** | `update_etdemands_static_files_with_latest_cdl.ipynb` | `etdemands_owrd` | Updates ET Demands static files (`ETCellsCrops` and `ETCellsProperties`) with newly added CDL crop years. | *Not ready for use — scheduled for update in early 2027* |
+| **5** | `run_etdemands_update.ipynb` | `etdemands_owrd` | Runs the updated OWRD ET Demands model for newly added years. | *Not ready for use — scheduled for update in early 2027* |
+
+> **Status Note (Steps 4 & 5):** The Step 4 (`update_etdemands_static_files_with_latest_cdl.ipynb`) and Step 5 (`run_etdemands_update.ipynb`) notebooks will be updated in **early 2027** and are **not ready for use at this time**.
 
 ### Supporting Examples (`gridmet_download_example/`) — Run in `py311`
 All example notebooks below use `environment.yml` (**`py311`**), **not** `etdemands_owrd`:
@@ -55,10 +57,9 @@ All example notebooks below use `environment.yml` (**`py311`**), **not** `etdema
    - *(Tip: Uncomment `cell_test_list = 641804` in `or_etdemands_statewide_model.ini` for a fast single-cell test before running the full statewide model.)*
    - Run **Step 3** (`3_run_etdemands_historical.ipynb`)
 
-3. **Update ET Demands for new years**
+3. **Update ET Demands for new years *(coming early 2027 — not ready for use yet)***
    - Extend gridMET climate files as needed using either `gridmet_download_example/download_gridmet_example.ipynb` (OPeNDAP) or `gridmet_download_example/download_gridmet_ee_example.ipynb` (Earth Engine high-volume) in the **`py311`** environment
-   - Run **Step 4** (`4_update_etdemands_static_files_with_latest_cdl.ipynb`)
-   - Update `start_date`, `end_date`, `cell_crops_name`, and `cell_properties_name` in your `.ini` file and run **Step 5** (`5_run_etdemands_update.ipynb`)
+   - *(Steps 4 and 5 — `update_etdemands_static_files_with_latest_cdl.ipynb` and `run_etdemands_update.ipynb` — will be updated in early 2027 and are not ready for use at this time.)*
 
 ---
 
