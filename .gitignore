@@ -16,6 +16,7 @@ __pycache__/
 et_demands_v2_0_0.zip
 et-demands-2.0.0
 owrd_etdemands
+/notebooks/et_demands/gridmet_download_example/climate_data/
 
 # =============================================================================
 # Large data (GitHub rejects files > 100 MB and warns on files > 50 MB)
